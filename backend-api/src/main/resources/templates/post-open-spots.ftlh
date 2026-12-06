@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +21,7 @@
             <a href="/captains/${captainId?c}/teams" class="text-decoration-none text-secondary">My Teams</a>
             <a href="/captains/${captainId?c}/spots" class="text-decoration-none fw-bold" style="color:#123C73;" aria-current="page">Open Spots</a>
             <a href="/captains/${captainId?c}/roster" class="text-decoration-none text-secondary">Roster</a>
-            <span class="text-secondary opacity-50" title="Not implemented for Milestone 4">Reviews</span>
+            <a href="/captains/${captainId?c}/reviews" class="text-decoration-none text-secondary">Reviews</a>
             <span class="btn btn-sm text-white opacity-50" style="background:#123C73;" title="Login/logout is not implemented">Log Out</span>
         </div>
     </div>
