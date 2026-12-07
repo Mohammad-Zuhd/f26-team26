@@ -25,8 +25,8 @@
 3. SysAdmin (the user with the admin role if applicable):
     1. Manage user access -  Approve, suspend, or remove player and team captain accounts when necessary.
     2. Moderate services - Review and remove inappropriate, misleading, or inactive team listings and roster posts.
-    3. Moderate reviews - Review and remove inappropriate, misleading, or inactive team listings and roster posts.
-    4. View usage statistics - Monitor platform activity such as number of users, teams, roster requests, games posted, and player engagement.
+   3. Moderate reviews - Review and remove inappropriate or misleading player reviews.
+   4. View usage statistics - Monitor current platform activity including total users, players, team captains, teams, and reviews.
 
 
 ## Project Structure
@@ -52,3 +52,35 @@ The RecLeague project is organized into separate folders for the application, do
 - PostgreSQL (Neon)
 - Maven
 - Git and GitHub
+
+  ## Use Case to Implementation Mapping
+
+### SysAdmin
+
+#### Manage User Access
+- Frontend: `backend-api/src/main/resources/static/sysadmin/users.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repositories: `PlayerRepository.java`, `TeamCaptainRepository.java`
+- Purpose: Allows the SysAdmin to view users, activate or suspend accounts, and remove accounts.
+
+#### Moderate Services
+- Frontend: `backend-api/src/main/resources/static/sysadmin/services.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repository: `TeamRepository.java`
+- Purpose: Allows the SysAdmin to view team listings stored in the database and remove listings when necessary.
+
+#### Moderate Reviews
+- Frontend: `backend-api/src/main/resources/static/sysadmin/reviews.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repository: `ReviewRepository.java`
+- Purpose: Allows the SysAdmin to view reviews stored in the database and remove inappropriate or misleading reviews.
+
+#### View Usage Statistics
+- Frontend: `backend-api/src/main/resources/static/sysadmin/statistics.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repositories: `PlayerRepository.java`, `TeamCaptainRepository.java`, `TeamRepository.java`, `ReviewRepository.java`
+- Purpose: Displays current platform totals for users, players, team captains, teams, and reviews.
