@@ -1,3 +1,4 @@
+
 package _Project.RecLeague_API.controller;
 
 import java.util.ArrayList;
@@ -17,10 +18,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import _Project.RecLeague_API.dto.OpenSpotRequest;
 import _Project.RecLeague_API.dto.OpenSpotResponse;
+import _Project.RecLeague_API.dto.ReviewReplyRequest;
 import _Project.RecLeague_API.dto.TeamRequest;
 import _Project.RecLeague_API.dto.TeamResponse;
 import _Project.RecLeague_API.service.GameService;
 import _Project.RecLeague_API.service.OpenSpotService;
+import _Project.RecLeague_API.service.ReviewService;
 import _Project.RecLeague_API.service.RosterService;
 import _Project.RecLeague_API.service.TeamService;
 import jakarta.validation.Valid;
@@ -32,15 +35,18 @@ public class TeamUiController {
     private final OpenSpotService openSpotService;
     private final GameService gameService;
     private final RosterService rosterService;
+    private final ReviewService reviewService;
 
     public TeamUiController(TeamService teamService,
                             OpenSpotService openSpotService,
                             GameService gameService,
-                            RosterService rosterService) {
+                            RosterService rosterService,
+                            ReviewService reviewService) {
         this.teamService = teamService;
         this.openSpotService = openSpotService;
         this.gameService = gameService;
         this.rosterService = rosterService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/captains/{captainId}/teams")
@@ -60,6 +66,7 @@ public class TeamUiController {
             model.addAttribute("error", "Please enter valid team information.");
             return "manage-teams";
         }
+
         teamService.create(captainId, request);
         return "redirect:/captains/" + captainId + "/teams";
     }
@@ -71,14 +78,18 @@ public class TeamUiController {
                              BindingResult result,
                              RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Please enter valid team information.");
+            redirectAttributes.addFlashAttribute(
+                    "error", "Please enter valid team information.");
             return "redirect:/captains/" + captainId + "/teams";
         }
+
         try {
             teamService.update(captainId, teamId, request);
         } catch (ResponseStatusException e) {
-            redirectAttributes.addFlashAttribute("error", "The selected team could not be found.");
+            redirectAttributes.addFlashAttribute(
+                    "error", "The selected team could not be found.");
         }
+
         return "redirect:/captains/" + captainId + "/teams";
     }
 
@@ -89,8 +100,10 @@ public class TeamUiController {
         try {
             teamService.delete(captainId, teamToRemove);
         } catch (ResponseStatusException e) {
-            redirectAttributes.addFlashAttribute("error", "The selected team could not be found.");
+            redirectAttributes.addFlashAttribute(
+                    "error", "The selected team could not be found.");
         }
+
         return "redirect:/captains/" + captainId + "/teams";
     }
 
@@ -116,14 +129,17 @@ public class TeamUiController {
                              BindingResult result,
                              RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Please enter valid open spot information.");
+            redirectAttributes.addFlashAttribute(
+                    "error", "Please enter valid open spot information.");
             return "redirect:/captains/" + captainId + "/spots";
         }
+
         try {
             openSpotService.create(captainId, teamId, request);
         } catch (ResponseStatusException e) {
             redirectAttributes.addFlashAttribute("error", e.getReason());
         }
+
         return "redirect:/captains/" + captainId + "/spots";
     }
 
@@ -135,14 +151,17 @@ public class TeamUiController {
                              BindingResult result,
                              RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Please enter valid open spot information.");
+            redirectAttributes.addFlashAttribute(
+                    "error", "Please enter valid open spot information.");
             return "redirect:/captains/" + captainId + "/spots";
         }
+
         try {
             openSpotService.update(captainId, teamId, spotId, request);
         } catch (ResponseStatusException e) {
             redirectAttributes.addFlashAttribute("error", e.getReason());
         }
+
         return "redirect:/captains/" + captainId + "/spots";
     }
 
@@ -156,6 +175,7 @@ public class TeamUiController {
         } catch (ResponseStatusException e) {
             redirectAttributes.addFlashAttribute("error", e.getReason());
         }
+
         return "redirect:/captains/" + captainId + "/spots";
     }
 
@@ -166,18 +186,21 @@ public class TeamUiController {
                              BindingResult result,
                              RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Please enter valid game information.");
+            redirectAttributes.addFlashAttribute(
+                    "error", "Please enter valid game information.");
             return "redirect:/captains/" + captainId + "/spots";
         }
+
         try {
             gameService.create(captainId, teamId, request);
         } catch (ResponseStatusException e) {
             redirectAttributes.addFlashAttribute("error", e.getReason());
         }
+
         return "redirect:/captains/" + captainId + "/spots";
     }
 
-    // US-3: View roster and pending join requests.
+    // US-7: View roster and pending join requests.
     @GetMapping("/captains/{captainId}/roster")
     public String viewRoster(@PathVariable Long captainId,
                              @RequestParam(required = false) Long teamId,
@@ -202,28 +225,98 @@ public class TeamUiController {
         model.addAttribute("selectedTeam", selectedTeam);
 
         if (selectedTeam != null) {
-            model.addAttribute("members", rosterService.roster(captainId, selectedTeam.id()));
-            model.addAttribute("requests", rosterService.pendingRequests(captainId, selectedTeam.id()));
+            model.addAttribute("members",
+                    rosterService.roster(captainId, selectedTeam.id()));
+            model.addAttribute("requests",
+                    rosterService.pendingRequests(captainId, selectedTeam.id()));
         }
 
         return "roster";
     }
 
-    // US-3: Approve a join request.
+    // US-7: Approve a join request.
     @PostMapping("/captains/{captainId}/teams/{teamId}/requests/{requestId}/approve")
     public String approveRequest(@PathVariable Long captainId,
                                  @PathVariable Long teamId,
                                  @PathVariable Long requestId) {
         rosterService.approve(captainId, teamId, requestId);
-        return "redirect:/captains/" + captainId + "/roster?teamId=" + teamId;
+
+        return "redirect:/captains/" + captainId
+                + "/roster?teamId=" + teamId;
     }
 
-    // US-3: Decline a join request.
+    // US-7: Decline a join request.
     @PostMapping("/captains/{captainId}/teams/{teamId}/requests/{requestId}/decline")
     public String declineRequest(@PathVariable Long captainId,
                                  @PathVariable Long teamId,
                                  @PathVariable Long requestId) {
         rosterService.decline(captainId, teamId, requestId);
-        return "redirect:/captains/" + captainId + "/roster?teamId=" + teamId;
+
+        return "redirect:/captains/" + captainId
+                + "/roster?teamId=" + teamId;
+    }
+
+    // US-8: View reviews for a selected team.
+    @GetMapping("/captains/{captainId}/reviews")
+    public String viewReviews(@PathVariable Long captainId,
+                              @RequestParam(required = false) Long teamId,
+                              Model model) {
+        List<TeamResponse> teams = teamService.listTeams(captainId);
+        TeamResponse selectedTeam = null;
+
+        if (!teams.isEmpty()) {
+            if (teamId == null) {
+                selectedTeam = teams.get(0);
+            } else {
+                selectedTeam = teams.stream()
+                        .filter(team -> team.id().equals(teamId))
+                        .findFirst()
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Team not found."));
+            }
+        }
+
+        model.addAttribute("captainId", captainId);
+        model.addAttribute("teams", teams);
+        model.addAttribute("selectedTeam", selectedTeam);
+
+        if (selectedTeam != null) {
+            model.addAttribute("reviews",
+                    reviewService.listReviews(selectedTeam.id()));
+        } else {
+            model.addAttribute("reviews", List.of());
+        }
+
+        return "reviews";
+    }
+
+    // US-8: Reply to a player's review.
+    @PostMapping("/captains/{captainId}/teams/{teamId}/reviews/{reviewId}/reply")
+    public String replyReview(@PathVariable Long captainId,
+                              @PathVariable Long teamId,
+                              @PathVariable Long reviewId,
+                              @RequestParam String captainReply,
+                              RedirectAttributes redirectAttributes) {
+
+        if (captainReply.isBlank() || captainReply.length() > 2000) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "Please enter a reply of 1 to 2000 characters.");
+        } else {
+            try {
+                ReviewReplyRequest request =
+                        new ReviewReplyRequest(captainReply);
+
+                reviewService.reply(captainId, teamId, reviewId, request);
+
+                redirectAttributes.addFlashAttribute(
+                        "success", "Your reply was saved.");
+            } catch (ResponseStatusException e) {
+                redirectAttributes.addFlashAttribute(
+                        "error", e.getReason());
+            }
+        }
+
+        return "redirect:/captains/" + captainId
+                + "/reviews?teamId=" + teamId;
     }
 }
