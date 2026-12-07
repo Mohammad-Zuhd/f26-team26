@@ -1,3 +1,4 @@
+
 package _Project.RecLeague_API.service;
 
 import java.util.List;
@@ -9,8 +10,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import _Project.RecLeague_API.dto.OpenSpotRequest;
 import _Project.RecLeague_API.dto.OpenSpotResponse;
+import _Project.RecLeague_API.entity.Game;
 import _Project.RecLeague_API.entity.OpenSpot;
 import _Project.RecLeague_API.entity.Team;
+import _Project.RecLeague_API.repository.GameRepository;
 import _Project.RecLeague_API.repository.OpenSpotRepository;
 import _Project.RecLeague_API.repository.TeamRepository;
 
@@ -20,11 +23,14 @@ public class OpenSpotService {
 
     private final OpenSpotRepository spotRepository;
     private final TeamRepository teamRepository;
+    private final GameRepository gameRepository;
 
     public OpenSpotService(OpenSpotRepository spotRepository,
-                           TeamRepository teamRepository) {
+                           TeamRepository teamRepository,
+                           GameRepository gameRepository) {
         this.spotRepository = spotRepository;
         this.teamRepository = teamRepository;
+        this.gameRepository = gameRepository;
     }
 
     // Post a new open spot for a team.
@@ -85,6 +91,38 @@ public class OpenSpotService {
         spot.setAvailableSpots(0);
 
         return OpenSpotResponse.from(spotRepository.save(spot));
+    }
+
+    // Delete a posting only after it has been closed.
+    public void deleteClosed(Long captainId, Long teamId, Long spotId) {
+
+        OpenSpot spot = findSpot(captainId, teamId, spotId);
+
+        if (!"CLOSED".equals(spot.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Close the posting before deleting it.");
+        }
+
+        Game game = spot.getGame();
+
+        // Check if another posting is linked to this game.
+        boolean linkedElsewhere = game != null
+                && spotRepository.findAllByTeamIdOrderById(teamId)
+                        .stream()
+                        .filter(other -> !other.getId().equals(spotId))
+                        .anyMatch(other ->
+                                other.getGame() != null
+                                && other.getGame().getId().equals(game.getId()));
+
+        // Delete the closed posting.
+        spotRepository.delete(spot);
+        spotRepository.flush();
+
+        // Also delete the game if no other postings use it.
+        if (game != null && !linkedElsewhere) {
+            gameRepository.delete(game);
+        }
     }
 
     // Apply and validate posting details.
