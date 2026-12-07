@@ -6,9 +6,8 @@
 
 **Course:** CSC 340
 
-**Version:** 1.0
-
-**Date:** 2026-09-17
+**Version:** 1.1
+**Date:** 2026-12-06
 
 ---
 
@@ -157,32 +156,42 @@ Scenario: Remove team profile
   Then the team profile should no longer be visible to players
 ```
 
-**US-6 - Create teams and post open spots**
+**US-6 - Post open spots and games**
 
-*Story:* As a team captain, I want to create teams and post available roster spots or games so that I can find players or substitutes when my team needs them.
+*Story:* As a team captain, I want to post available roster spots or games for my teams so that I can find players or substitutes when needed.
 
 *Acceptance:*
 
 ```text
-Scenario: Create teams and post open spots
-  Given I am logged in as a team captain
-  When I create a team or post an available roster spot or game
+Scenario: Post an open spot or game
+  Given I am managing a team
+  When I post an available roster spot or game
   Then the information should be saved
   And players should be able to view the posting
 ```
 
-**US-7 - View customer statistics**
 
-*Story:* As a team captain, I want to view my roster and information about players who join or request to join my team so that I can manage my team.
+
+**US-7 - View roster and manage join requests**
+
+*Story:* As a team captain, I want to view my roster and manage player join requests so that I can keep track of my team members.
 
 *Acceptance:*
 
 ```text
-Scenario: View customer statistics
-  Given I am logged in as a team captain
+Scenario: View team roster
+  Given I am managing a team
   When I view my team's roster
-  Then I should see the players currently on my team
-  And I should see players who have requested to join
+  Then I should see the approved players
+  And I should see pending join requests
+```
+
+```text
+Scenario: Approve or decline a join request
+  Given a player has requested to join my team
+  When I approve or decline the request
+  Then the request status should be updated
+  And approved players should appear on the roster
 ```
 
 **US-8 - Reply to reviews**
@@ -196,6 +205,8 @@ Scenario: Reply to a review
   Given I am logged in as a team captain
   When a player leaves a review for my team
   Then I should be able to submit a response to the review
+  And my response should be saved and visible on the review
+
 ```
 
 
