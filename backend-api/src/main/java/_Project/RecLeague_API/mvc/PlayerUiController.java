@@ -1,6 +1,8 @@
 package _Project.RecLeague_API.mvc;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -15,8 +17,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import _Project.RecLeague_API.dto.JoinRequestRequest;
+import _Project.RecLeague_API.dto.JoinRequestResponse;
+import _Project.RecLeague_API.dto.ReviewRequest;
+import _Project.RecLeague_API.dto.ReviewResponse;
 import _Project.RecLeague_API.entity.Player;
 import _Project.RecLeague_API.service.PlayerService;
+import _Project.RecLeague_API.service.ReviewService;
+import _Project.RecLeague_API.service.RosterService;
 import _Project.RecLeague_API.service.TeamBrowseService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -24,6 +32,8 @@ import jakarta.validation.Valid;
 // The web pages for the Player (customer) side.
 // User Story 1: create / modify my player profile  -> /player/signup, /player/profile, /player/profile/edit
 // User Story 2: view teams with open roster spots  -> /player/teams, /player/teams/{teamId}
+// User Story 3: request to join a team              -> /player/teams/{teamId}/join, /player/my-teams
+// User Story 4: write a review for my team           -> /player/teams/{teamId}/reviews
 //
 // How it works: the browser asks for a page, this controller asks the SERVICE for real data
 // from Neon, puts that data in the "Model" (basically a box of values), and returns a template
@@ -43,11 +53,18 @@ public class PlayerUiController {
 
     private final PlayerService playerService;
     private final TeamBrowseService teamBrowseService;
+    private final RosterService rosterService;   // join requests (US-3), already built in Milestone 3
+    private final ReviewService reviewService;   // reviews (US-4), already built in Milestone 3
 
-    // Spring hands us both services (constructor injection)
-    public PlayerUiController(PlayerService playerService, TeamBrowseService teamBrowseService) {
+    // Spring hands us all four services (constructor injection)
+    public PlayerUiController(PlayerService playerService,
+                              TeamBrowseService teamBrowseService,
+                              RosterService rosterService,
+                              ReviewService reviewService) {
         this.playerService = playerService;
         this.teamBrowseService = teamBrowseService;
+        this.rosterService = rosterService;
+        this.reviewService = reviewService;
     }
 
     // this is for US 1 -- Create / modify customer profile
@@ -209,11 +226,168 @@ public class PlayerUiController {
     }
 
     // GET /player/teams/{teamId} -> "View Team" page
+    // Final iteration: this page is also where a player joins the team (US-3)
+    // and reads/writes reviews (US-4).
     @GetMapping("/teams/{teamId}")
-    public String teamDetails(@PathVariable Long teamId, Model model) {
+    public String teamDetails(@PathVariable Long teamId, HttpSession session, Model model) {
         model.addAttribute("team", teamBrowseService.getTeam(teamId));
         model.addAttribute("openSpots", teamBrowseService.getOpenSpotsForTeam(teamId));
+
+        // Every review for this team, so other players can read them (US-4)
+        model.addAttribute("reviews", reviewService.listReviews(teamId));
+
+        // What is MY relationship with this team? This decides which buttons the page shows:
+        //   ""        -> not logged in, or never asked to join  -> show "Request to Join"
+        //   PENDING   -> waiting on the captain                 -> show "Pending"
+        //   APPROVED  -> I'm on the roster                      -> show the review form
+        //   DECLINED  -> captain said no                         -> can ask again
+        String myStatus = "";
+        boolean alreadyReviewed = false;
+        Long playerId = currentPlayerId(session);
+        if (playerId != null) {
+            for (JoinRequestResponse request : rosterService.playerRequests(playerId)) {
+                if (request.teamId().equals(teamId)) {
+                    myStatus = request.status();   // the newest request wins (they come in id order)
+                }
+            }
+            for (ReviewResponse review : reviewService.playerReviews(playerId)) {
+                if (review.teamId().equals(teamId)) {
+                    alreadyReviewed = true;        // one review per team, so we hide the form after
+                }
+            }
+        }
+        model.addAttribute("myStatus", myStatus);
+        model.addAttribute("alreadyReviewed", alreadyReviewed);
         return "player/team-detail";
+    }
+
+    // this is US 3 -- Subscribe to available services (request to join a team)
+
+    // POST /player/teams/{teamId}/join -> the "Request to Join" form on the team page
+    @PostMapping("/teams/{teamId}/join")
+    public String requestToJoin(@PathVariable Long teamId,
+                                @RequestParam(defaultValue = "") String preferredPosition,
+                                HttpSession session,
+                                RedirectAttributes redirect) {
+        Long playerId = currentPlayerId(session);
+        if (playerId == null) {
+            return "redirect:/player/login";   // you have to be a player to join a team
+        }
+        if (preferredPosition.isBlank()) {
+            redirect.addFlashAttribute("flashError", "Please enter the position you want to play.");
+            return "redirect:/player/teams/" + teamId;
+        }
+        try {
+            // RosterService saves a join_requests row with status PENDING.
+            // The captain approves or declines it on their Roster page.
+            rosterService.requestToJoin(playerId, teamId, new JoinRequestRequest(preferredPosition));
+            redirect.addFlashAttribute("message", "Request sent! The captain will review it.");
+            return "redirect:/player/my-teams";
+        } catch (ResponseStatusException e) {
+            // 409 = I already have a pending request or I'm already on the team
+            // 400 = my account is suspended
+            redirect.addFlashAttribute("flashError", e.getReason());
+            return "redirect:/player/teams/" + teamId;
+        }
+    }
+
+    // GET /player/my-teams -> every team I asked to join (with status) and every review I wrote
+    @GetMapping("/my-teams")
+    public String myTeams(HttpSession session, Model model) {
+        Long playerId = currentPlayerId(session);
+        if (playerId == null) {
+            return "redirect:/player/login";
+        }
+        List<JoinRequestResponse> requests = rosterService.playerRequests(playerId);
+        List<ReviewResponse> reviews = reviewService.playerReviews(playerId);
+
+        // Join requests and reviews only store the team's ID, so we build a little lookup table
+        // of "team ID -> team name" to show real names on the page.
+        // The keys are Strings because FreeMarker looks things up in a map by text.
+        Map<String, String> teamNames = new HashMap<>();
+        for (JoinRequestResponse request : requests) {
+            teamNames.computeIfAbsent(request.teamId().toString(), id -> teamName(request.teamId()));
+        }
+        for (ReviewResponse review : reviews) {
+            teamNames.computeIfAbsent(review.teamId().toString(), id -> teamName(review.teamId()));
+        }
+
+        model.addAttribute("requests", requests);
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("teamNames", teamNames);
+        return "player/my-teams";
+    }
+
+    // POST /player/requests/{requestId}/cancel -> take back a request the captain hasn't answered
+    @PostMapping("/requests/{requestId}/cancel")
+    public String cancelRequest(@PathVariable Long requestId,
+                                HttpSession session,
+                                RedirectAttributes redirect) {
+        Long playerId = currentPlayerId(session);
+        if (playerId == null) {
+            return "redirect:/player/login";
+        }
+        try {
+            // The service only finds requests that belong to THIS player (404 otherwise),
+            // and only PENDING ones can be cancelled (409 otherwise)
+            rosterService.cancelRequest(playerId, requestId);
+            redirect.addFlashAttribute("message", "Your request was cancelled.");
+        } catch (ResponseStatusException e) {
+            redirect.addFlashAttribute("flashError", e.getReason());
+        }
+        return "redirect:/player/my-teams";
+    }
+
+    // this is US 4 -- Write reviews for subscribed services
+
+    // POST /player/teams/{teamId}/reviews -> the review form on the team page
+    @PostMapping("/teams/{teamId}/reviews")
+    public String writeReview(@PathVariable Long teamId,
+                              @RequestParam(required = false) Integer rating,
+                              @RequestParam(defaultValue = "") String comment,
+                              HttpSession session,
+                              RedirectAttributes redirect) {
+        Long playerId = currentPlayerId(session);
+        if (playerId == null) {
+            return "redirect:/player/login";
+        }
+        // Same rules as ReviewRequest (@Min 1, @Max 5, @NotBlank), checked here
+        // so the player gets a friendly message instead of an error page
+        if (rating == null || rating < 1 || rating > 5) {
+            redirect.addFlashAttribute("flashError", "Please pick a rating from 1 to 5.");
+            return "redirect:/player/teams/" + teamId;
+        }
+        if (comment.isBlank()) {
+            redirect.addFlashAttribute("flashError", "Please write a short comment.");
+            return "redirect:/player/teams/" + teamId;
+        }
+        try {
+            // ReviewService checks that I'm an APPROVED member of this team before saving (400 if not)
+            reviewService.create(playerId, teamId, new ReviewRequest(rating, comment));
+            redirect.addFlashAttribute("message", "Thanks! Your review was posted.");
+        } catch (ResponseStatusException e) {
+            redirect.addFlashAttribute("flashError", e.getReason());
+        }
+        return "redirect:/player/teams/" + teamId;
+    }
+
+    // POST /player/reviews/{reviewId}/delete -> remove one of MY reviews (from the My Teams page)
+    @PostMapping("/reviews/{reviewId}/delete")
+    public String deleteReview(@PathVariable Long reviewId,
+                               HttpSession session,
+                               RedirectAttributes redirect) {
+        Long playerId = currentPlayerId(session);
+        if (playerId == null) {
+            return "redirect:/player/login";
+        }
+        try {
+            // The service only finds reviews this player wrote, so you can't delete someone else's
+            reviewService.deleteReview(playerId, reviewId);
+            redirect.addFlashAttribute("message", "Your review was deleted.");
+        } catch (ResponseStatusException e) {
+            redirect.addFlashAttribute("flashError", e.getReason());
+        }
+        return "redirect:/player/my-teams";
     }
 
 
@@ -224,6 +398,11 @@ public class PlayerUiController {
         model.addAttribute("formAction", formAction);
         model.addAttribute("skillLevels", SKILL_LEVELS);
         return "player/profile-form";
+    }
+
+    // Looks up a team's name from its ID (used by the My Teams page)
+    private String teamName(Long teamId) {
+        return teamBrowseService.getTeam(teamId).teamName();
     }
 
     // Reads the logged-in player's ID out of the session, or null if nobody is logged in

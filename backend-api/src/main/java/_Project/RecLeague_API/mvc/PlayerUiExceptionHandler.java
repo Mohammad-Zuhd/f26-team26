@@ -14,7 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 // catches errors on the player pages and shows a friendly page instead of a stack trace
-@ControllerAdvice(assignableTypes = {PlayerUiController.class, HomeUiController.class})
+@ControllerAdvice(assignableTypes = {PlayerUiController.class})
 public class PlayerUiExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(PlayerUiExceptionHandler.class);
