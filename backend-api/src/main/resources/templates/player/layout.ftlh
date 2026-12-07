@@ -42,6 +42,7 @@
         <#-- playerLoggedIn comes from PlayerUiExceptionHandler and is true when the session has a player.
              The !false means "if it's missing, treat it as false" (error pages don't always get it). -->
         <#if playerLoggedIn!false>
+          <a href="/player/my-teams" class="text-decoration-none text-secondary ${(active == 'myteams')?then('nav-link-active', '')}">My Teams</a>
           <a href="/player/profile" class="text-decoration-none text-secondary ${(active == 'profile')?then('nav-link-active', '')}">My Profile</a>
           <#-- Logging out is a POST, so it needs a tiny form instead of a link -->
           <form method="post" action="/player/logout" class="m-0">
@@ -59,6 +60,10 @@
     <#-- A "flash" message from the controller (like "Your profile was saved."). It shows up once. -->
     <#if message??>
       <div class="alert alert-success">${message}</div>
+    </#if>
+    <#-- Same idea, but for something that went wrong (like "already requested to join") -->
+    <#if flashError??>
+      <div class="alert alert-danger">${flashError}</div>
     </#if>
     <#nested>
   </main>

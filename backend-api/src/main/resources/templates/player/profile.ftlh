@@ -28,6 +28,7 @@
 
       <a href="/player/profile/edit" class="btn bg-orange text-white">Edit Profile</a>
       <a href="/player/teams" class="btn bg-navy text-white ms-2">Find Teams</a>
+      <a href="/player/my-teams" class="btn btn-outline-secondary ms-2">My Teams</a>
     </div>
   </div>
 
