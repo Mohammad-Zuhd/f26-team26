@@ -224,11 +224,12 @@
                                 Find teams, request to join, and leave reviews.
                             </p>
 
-                            <a href="#login"
-                               class="btn text-white"
-                               style="background-color: #123C73;">
-                                Player Login
-                            </a>
+                             <!-- Final iteration: Player MVC pages (Goran) -->
+                            <div class="d-grid gap-2">
+                                <a href="/player/teams" class="btn text-white" style="background-color: #123C73;">Browse Teams</a>
+                                <a href="/player/signup" class="btn text-white" style="background-color: #F15A29;">Create Player Profile</a>
+                                <a href="/player/login" class="btn btn-outline-secondary">Find My Profile</a>
+                            </div>
 
                         </div>
 
@@ -449,7 +450,7 @@
 
             // Player prototype
             if (role === "player") {
-                window.location.href = "customer-prototype/browse-teams.html";
+                window.location.href = "/player/login";
             }
 
             // Milestone 4 Team Captain MVC (demo navigation, not authentication)
