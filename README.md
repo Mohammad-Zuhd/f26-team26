@@ -8,7 +8,8 @@
 
 > Faiyha Dafalla 
 ## Description
-> RecLeague is an app that helps players find and join local recreational sports teams and helps teams find substitute players when needed. Players can search for teams based on sport, skill level, and availability. Team captains can manage their teams and find players to fill open roster spots. The goal of RecLeague is to make it easier for players to find teams and games while helping teams fill their rosters.
+> RecLeague is a web application that helps players find and join local recreational sports teams. Players can create and update profiles, browse teams, request to join teams, and write reviews. Team captains can create and manage teams, post open roster spots and games, approve or decline join requests, and respond to reviews. System administrators can manage accounts, moderate teams and reviews, and view platform statistics. RecLeague uses Spring Boot, FreeMarker, Bootstrap, and PostgreSQL hosted on Neon.
+
 
 ## App Functions
 1. Customer (the user with the customer role):
@@ -24,5 +25,62 @@
 3. SysAdmin (the user with the admin role if applicable):
     1. Manage user access -  Approve, suspend, or remove player and team captain accounts when necessary.
     2. Moderate services - Review and remove inappropriate, misleading, or inactive team listings and roster posts.
-    3. Moderate reviews - Review and remove inappropriate, misleading, or inactive team listings and roster posts.
-    4. View usage statistics - Monitor platform activity such as number of users, teams, roster requests, games posted, and player engagement.
+   3. Moderate reviews - Review and remove inappropriate or misleading player reviews.
+   4. View usage statistics - Monitor current platform activity including total users, players, team captains, teams, and reviews.
+
+
+## Project Structure
+
+The RecLeague project is organized into separate folders for the application, documentation, and prototypes.
+
+| Folder | Description |
+| --- | --- |
+| `backend-api/` | Contains the Spring Boot application. |
+| `backend-api/src/main/java/` | Contains controllers, services, repositories, entities, and DTOs. |
+| `backend-api/src/main/resources/templates/` | Contains the FreeMarker webpages. |
+| `backend-api/src/main/resources/static/` | Contains the homepage and images. |
+| `docs/` | Contains the SRS, UML class diagram, and project documentation. |
+| `high-fidelity-prototype/` | Contains the original HTML prototype pages. |
+
+## Technologies Used
+
+- Java 25
+- Spring Boot 4.1.1
+- Spring Data JPA
+- FreeMarker
+- Bootstrap 5.3.3
+- PostgreSQL (Neon)
+- Maven
+- Git and GitHub
+
+  ## Use Case to Implementation Mapping
+
+### SysAdmin
+
+#### Manage User Access
+- Frontend: `backend-api/src/main/resources/static/sysadmin/users.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repositories: `PlayerRepository.java`, `TeamCaptainRepository.java`
+- Purpose: Allows the SysAdmin to view users, activate or suspend accounts, and remove accounts.
+
+#### Moderate Services
+- Frontend: `backend-api/src/main/resources/static/sysadmin/services.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repository: `TeamRepository.java`
+- Purpose: Allows the SysAdmin to view team listings stored in the database and remove listings when necessary.
+
+#### Moderate Reviews
+- Frontend: `backend-api/src/main/resources/static/sysadmin/reviews.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repository: `ReviewRepository.java`
+- Purpose: Allows the SysAdmin to view reviews stored in the database and remove inappropriate or misleading reviews.
+
+#### View Usage Statistics
+- Frontend: `backend-api/src/main/resources/static/sysadmin/statistics.html`
+- Controller: `SysAdminController.java`
+- Service: `SysAdminService.java`
+- Repositories: `PlayerRepository.java`, `TeamCaptainRepository.java`, `TeamRepository.java`, `ReviewRepository.java`
+- Purpose: Displays current platform totals for users, players, team captains, teams, and reviews.
