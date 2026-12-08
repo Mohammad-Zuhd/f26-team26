@@ -116,14 +116,76 @@ The existing team management routes remain part of the implementation. Session a
 
 ## SysAdmin
 
-| Use Case | Page | Controller | Service |
-|---|---|---|---|
-| US-9 Manage Users | `static/sysadmin/users.html` | `SysAdminController` | `SysAdminService` |
-| US-10 Manage Services | `static/sysadmin/services.html` | `SysAdminController` | `SysAdminService` |
-| US-11 Moderate Reviews | `static/sysadmin/reviews.html` | `SysAdminController` | `SysAdminService` |
-| US-12 View Usage Statistics | `static/sysadmin/statistics.html` | `SysAdminController` | `SysAdminService` |
+The SysAdmin workflow supports account registration and login in addition to the four administrative use cases: managing user access, moderating team listings, moderating reviews, and viewing platform usage statistics.
 
-SysAdmin features allow administrators to manage user accounts, remove inappropriate team listings and reviews, and view platform usage statistics.
+### SysAdmin Account Registration and Login
+
+| **Feature** | **URL** | **Controller** |
+| --- | --- | --- |
+| Register SysAdmin | `/admin/signup` | `SysAdminPortalController` |
+| Log In | `/admin/login` | `SysAdminPortalController` |
+| Log Out | `/admin/logout` | `SysAdminPortalController` |
+| SysAdmin Dashboard | `/sysadmin/index.html` | Static SysAdmin interface |
+
+**Authentication MVC Implementation:**
+
+| **Layer** | **Implementation** |
+| --- | --- |
+| View | `templates/admin/portal.ftlh` |
+| Controller | `controller/SysAdminPortalController.java` |
+| Service | `service/SysAdminAccountService.java` |
+| Repository | `repository/SysAdminAccountRepository.java` |
+| Entity | `entity/SysAdminAccount.java` |
+| Database | Neon PostgreSQL |
+
+A new SysAdmin registers using a name, email, and password. The password is encoded before it is stored in the database.
+
+During login, `SysAdminAccountService.authenticate()` checks the submitted email and password against the stored SysAdmin account.
+
+If authentication succeeds:
+
+1. The SysAdmin ID is stored in the HTTP session.
+2. The application redirects to `/sysadmin/index.html`.
+3. The SysAdmin can access the administrative dashboard and its four administrative pages.
+
+Invalid credentials are rejected with an error message.
+
+### SysAdmin Administrative Use Cases
+
+| **Use Case** | **Page** | **Controller** | **Service** |
+| --- | --- | --- | --- |
+| Manage User Access | `static/sysadmin/users.html` | `SysAdminController` | `SysAdminService` |
+| Moderate Services | `static/sysadmin/services.html` | `SysAdminController` | `SysAdminService` |
+| Moderate Reviews | `static/sysadmin/reviews.html` | `SysAdminController` | `SysAdminService` |
+| View Usage Statistics | `static/sysadmin/statistics.html` | `SysAdminController` | `SysAdminService` |
+
+The SysAdmin dashboard is available at `static/sysadmin/index.html`.
+
+All four SysAdmin pages include navigation between the Dashboard, Users, Services, Reviews, and Statistics pages.
+
+**Manage User Access**
+
+The Users page loads Player and Team Captain accounts from the backend. A SysAdmin can activate, suspend, or remove accounts. Status changes are stored in PostgreSQL and remain after the page is refreshed.
+
+**Moderate Services**
+
+The Services page retrieves team listings from the database. A SysAdmin can review stored team listings and remove inappropriate, misleading, or inactive listings.
+
+**Moderate Reviews**
+
+The Reviews page retrieves Player reviews from the database. A SysAdmin can review and remove inappropriate or misleading reviews.
+
+**View Usage Statistics**
+
+The Statistics page retrieves current application totals from the backend, including:
+
+- Total registered users
+- Players
+- Team Captains
+- Teams
+- Reviews
+
+The displayed values are calculated from the current Neon PostgreSQL database records.
 
 # API Overview
 
