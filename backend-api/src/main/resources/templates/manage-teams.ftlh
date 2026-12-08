@@ -11,26 +11,36 @@
 <!-- Navigation -->
 <nav class="navbar bg-white border-bottom shadow-sm py-2">
     <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/captain/profile">
             <img src="/images/recleague-logo.png" alt="RecLeague Logo" width="48" height="48">
             <span class="fw-bold fs-4" style="color:#123C73;">RecLeague</span>
         </a>
 
         <div class="d-flex flex-wrap align-items-center gap-3 gap-lg-4">
-            <a href="/" class="text-decoration-none text-secondary">Dashboard</a>
             <a href="/captains/${captainId?c}/teams"
                class="text-decoration-none fw-bold"
                style="color:#123C73;"
                aria-current="page">My Teams</a>
+
             <a href="/captains/${captainId?c}/spots"
                class="text-decoration-none text-secondary">Open Spots</a>
+
             <a href="/captains/${captainId?c}/roster"
                class="text-decoration-none text-secondary">Roster</a>
+
             <a href="/captains/${captainId?c}/reviews"
                class="text-decoration-none text-secondary">Reviews</a>
-            <span class="btn btn-sm text-white opacity-50"
-                  style="background:#123C73;"
-                  title="Login/logout is not implemented">Log Out</span>
+
+            <a href="/captain/profile"
+               class="text-decoration-none text-secondary">My Profile</a>
+
+            <form action="/captain/logout" method="post" class="m-0">
+                <button type="submit"
+                        class="btn btn-sm text-white"
+                        style="background:#123C73;">
+                    Log Out
+                </button>
+            </form>
         </div>
     </div>
 </nav>
