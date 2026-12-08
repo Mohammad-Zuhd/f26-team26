@@ -84,3 +84,34 @@ The RecLeague project is organized into separate folders for the application, do
 - Service: `SysAdminService.java`
 - Repositories: `PlayerRepository.java`, `TeamCaptainRepository.java`, `TeamRepository.java`, `ReviewRepository.java`
 - Purpose: Displays current platform totals for users, players, team captains, teams, and reviews.
+
+
+### Customer (Player)
+
+#### Create/Modify Customer Profile (US-1)
+- Frontend: `templates/player/profile-form.ftlh`, `templates/player/profile.ftlh`, `templates/player/login.ftlh`
+- Controller: `mvc/PlayerUiController.java`
+- Service: `PlayerService.java`
+- Repository: `PlayerRepository.java`
+- Purpose: Lets a player create a profile, find it again by email, view it, and edit it. Validation errors show under each field.
+
+#### View Available Services (US-2)
+- Frontend: `templates/player/browse-teams.ftlh`, `templates/player/team-detail.ftlh`
+- Controller: `mvc/PlayerUiController.java` (pages), `TeamBrowseController.java` (`GET /api/teams`)
+- Service: `TeamBrowseService.java`
+- Repositories: `TeamRepository.java`, `OpenSpotRepository.java`
+- Purpose: Shows teams with open roster spots, filtered by sport, skill level, location, and schedule, plus a team details page.
+
+#### Subscribe to Available Services (US-3)
+- Frontend: `templates/player/team-detail.ftlh` (Request to Join), `templates/player/my-teams.ftlh`
+- Controller: `mvc/PlayerUiController.java`
+- Service: `RosterService.java`
+- Repository: `JoinRequestRepository.java`
+- Purpose: Lets a player request to join a team, see the request as Pending, cancel it, and see the team as On the roster once the captain approves.
+
+#### Write Reviews for Subscribed Services (US-4)
+- Frontend: `templates/player/team-detail.ftlh` (review form and list), `templates/player/my-teams.ftlh` (My Reviews)
+- Controller: `mvc/PlayerUiController.java`
+- Service: `ReviewService.java`
+- Repository: `ReviewRepository.java`
+- Purpose: Lets an approved roster member rate and review a team, shows reviews (and captain replies) to every player, and lets the player delete their own review.
