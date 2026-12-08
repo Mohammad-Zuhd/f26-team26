@@ -1,3 +1,4 @@
+
 # Requirements – RecLeague
 
 **Project Name:** RecLeague
@@ -6,8 +7,8 @@
 
 **Course:** CSC 340
 
-**Version:** 1.1
-**Date:** 2026-12-06
+**Version:** 1.2  
+**Date:** 2026-12-08
 
 ---
 
@@ -23,26 +24,33 @@
 - **Roster:** A list of players who are members of a team.
 - **Roster Spot:** An available position on a team that a player can request to join.
 - **Substitute Player:** A player who fills an open spot for a team when needed.
+- **Join Request:** A request submitted by a player to become a member of a team.
+- **Review:** A rating and comment submitted by a player about a team.
 
 **Primary Users and Roles:**
 
-- **Customer (Player):** Find and join recreational sports teams.
-- **Provider (Team Captain):** Manage teams and find players to fill open roster spots.
+- **Customer (Player):** Create a player profile, browse available teams, request to join teams, and write reviews.
+- **Provider (Team Captain):** Manage a Captain account, create and manage teams, post open spots and games, manage join requests, and reply to reviews.
 - **SysAdmin:** Manage user access, moderate content, and monitor platform activity.
 
 **Scope (this semester):**
 
-- Player and team captain profiles
-- Search and browse teams by sport, skill level, location, and availability
-- Team and roster management
+- Player profiles and profile updates
+- Team Captain registration, login, and profile management
+- Search and browse teams by sport, skill level, location, and schedule
+- Team creation, editing, and deletion
+- Team roster management
 - Requests to join teams
 - Games and substitute player postings
-- Reviews and responses
+- Player reviews and Captain responses
 - User and content management
+- Platform usage statistics
+- Persistent storage of application data
 
 **Out of scope (deferred):**
 
-> This document is **requirements-level** and solution-neutral; design decisions (UI layouts, API endpoints, schemas) are documented separately.
+Additional features beyond the defined user stories are not required for this iteration.
+
 
 ---
 
@@ -58,19 +66,26 @@
 
 ```text
 Scenario: Create a player profile
-  Given I am registered and logged in as a player
-  When I enter my name, location, preferred sports, skill level, and availability
+  Given I am a new player
+  When I enter my name, email, location, preferred sports, skill level, and availability
   Then my profile should be saved
-  And team captains should be able to view my profile
+  And I should be able to view my saved profile
+  And team captains should be able to view the relevant player information
 ```
 
 ```text
 Scenario: Update a player profile
-  Given I am logged in as a player
-  And I have an existing profile
+  Given I have an existing player profile
   When I change my skill level or availability
   Then my updated information should be saved
   And the changes should be reflected anywhere my profile is shown
+```
+
+```text
+Scenario: Find an existing player profile
+  Given I have already registered as a player
+  When I enter my registered email using the Player login
+  Then I should be able to access my existing profile
 ```
 
 **US-2 - Browse teams with open roster spots**
@@ -81,7 +96,7 @@ Scenario: Update a player profile
 
 ```text
 Scenario: Browse teams by filter
-  Given I am logged in as a player
+  Given I am using the Player interface
   When I select a sport, skill level, location, and schedule
   Then I should see a list of teams with open roster spots matching those filters
   And each team should display its sport, skill level, location, and schedule
@@ -89,9 +104,17 @@ Scenario: Browse teams by filter
 
 ```text
 Scenario: No teams match the selected filters
-  Given I am logged in as a player
+  Given I am browsing available teams
   When I apply filters that no team matches
   Then I should see a message telling me no teams were found
+```
+
+```text
+Scenario: View team details
+  Given I am browsing available teams
+  When I select View Team
+  Then I should see the team's information
+  And I should be able to view its available spots and reviews
 ```
 
 **US-3 - Request to join a team**
@@ -102,7 +125,7 @@ Scenario: No teams match the selected filters
 
 ```text
 Scenario: Request to join a team
-  Given I am logged in as a player
+  Given I have a player profile
   And I am viewing a team with an open roster spot
   When I submit a request to join that team
   Then my request should be sent to the team captain
@@ -117,6 +140,13 @@ Scenario: Captain approves my request
   And the team should appear in my list of teams
 ```
 
+```text
+Scenario: Prevent duplicate join requests
+  Given I have already requested to join a team
+  When I attempt to submit another pending request to the same team
+  Then the system should prevent the duplicate request
+```
+
 **US-4 - Write a review for a team**
 
 *Story:* As a player, I want to write a review of a team I have played with so that other players know what the team's organization and competitiveness are like.
@@ -125,12 +155,21 @@ Scenario: Captain approves my request
 
 ```text
 Scenario: Write a review for a team
-  Given I am logged in as a player
-  And I am on the roster of a team
+  Given I have a player profile
+  And I am an approved member of a team
   When I submit a review with a rating and comments
   Then my review should be saved
   And it should be visible to other players viewing that team
 ```
+
+```text
+Scenario: View a Captain's response
+  Given I have submitted a review
+  When the Team Captain replies to that review
+  Then I should be able to see the Captain's response
+```
+
+---
 
 ### 2.2 Provider (Team Captain) Stories
 
@@ -142,18 +181,70 @@ Scenario: Write a review for a team
 
 ```text
 Scenario: Create and manage team profile
-  Given I am logged in as a team captain
-  When I create or update my team profile
+  Given I am logged in as a Team Captain
+  When I create a new team with its name, sport, skill level, location, schedule, and description
   Then my team information should be saved
-  And players should be able to see the updated team profile
+  And players should be able to see the team profile
+```
+
+```text
+Scenario: Update team profile
+  Given I am logged in as a Team Captain
+  And I have an existing team
+  When I edit my team's information
+  Then the changes should be saved
+  And players should be able to see the updated information
 ```
 
 ```text
 Scenario: Remove team profile
-  Given I am logged in as a team captain
-  And I have an existing team profile
-  When I remove my team profile
-  Then the team profile should no longer be visible to players
+  Given I am logged in as a Team Captain
+  And I have an existing team
+  When I confirm that I want to delete the team
+  Then the team should be removed
+  And the team profile should no longer be visible to players
+```
+
+**Additional Acceptance: Team Captain Account Management**
+
+```text
+Scenario: Register a Team Captain account
+  Given I am a new Team Captain
+  When I register using my name, email, and password
+  Then my account should be saved
+  And I should be able to log in with my registered credentials
+```
+
+```text
+Scenario: Log in to Team Captain account
+  Given I have a registered Team Captain account
+  When I enter my correct email and password
+  Then I should be directed to My Profile
+  And I should be able to access my Team Captain features
+```
+
+```text
+Scenario: Reject invalid Captain login
+  Given I am on the Team Captain login form
+  When I enter an incorrect email or password
+  Then I should not be logged in
+  And I should receive an appropriate error message
+```
+
+```text
+Scenario: Update Team Captain profile
+  Given I am logged in as a Team Captain
+  When I open My Profile and update my account information
+  Then my updated information should be saved
+  And the changes should remain visible when I return to My Profile
+```
+
+```text
+Scenario: Log out of Team Captain account
+  Given I am logged in as a Team Captain
+  When I select Log Out
+  Then my login session should end
+  And I should return to the RecLeague homepage
 ```
 
 **US-6 - Post open spots and games**
@@ -170,7 +261,21 @@ Scenario: Post an open spot or game
   And players should be able to view the posting
 ```
 
+```text
+Scenario: Update an open spot or game
+  Given I have an existing posting for my team
+  When I edit the posting details
+  Then the updated information should be saved
+  And the changes should be displayed
+```
 
+```text
+Scenario: Remove a posting
+  Given I have an existing posting that can be removed
+  When I choose to delete the posting
+  And I confirm the deletion
+  Then the posting should no longer appear in the available listings
+```
 
 **US-7 - View roster and manage join requests**
 
@@ -187,11 +292,19 @@ Scenario: View team roster
 ```
 
 ```text
-Scenario: Approve or decline a join request
+Scenario: Approve a join request
   Given a player has requested to join my team
-  When I approve or decline the request
+  When I approve the request
   Then the request status should be updated
-  And approved players should appear on the roster
+  And the approved player should appear on the roster
+```
+
+```text
+Scenario: Decline a join request
+  Given a player has requested to join my team
+  When I decline the request
+  Then the request status should be updated
+  And the player should not appear on the approved roster
 ```
 
 **US-8 - Reply to reviews**
@@ -202,98 +315,131 @@ Scenario: Approve or decline a join request
 
 ```text
 Scenario: Reply to a review
-  Given I am logged in as a team captain
-  When a player leaves a review for my team
-  Then I should be able to submit a response to the review
-  And my response should be saved and visible on the review
-
+  Given I am logged in as a Team Captain
+  And a player has left a review for my team
+  When I enter and submit a response
+  Then my response should be saved
+  And my response should be visible with the original review
 ```
 
+---
 
 ### 2.3 SysAdmin Stories
+
 #### User Story 1: Manage User Access
-As a SysAdmin, I want to manage user accounts so that I can keep the platform safe and make sure only appropriate users have access.
+
+*Story:* As a SysAdmin, I want to manage user accounts so that I can keep the platform safe and make sure only appropriate users have access.
 
 **Acceptance Criteria:**
-- The SysAdmin can view player and team captain accounts.
+
+- The SysAdmin can view Player and Team Captain accounts.
 - The SysAdmin can approve, suspend, or remove accounts when necessary.
 
-**Scenario: Suspend a user account**
 ```text
 Scenario: Suspend a user account
-Given I am logged in as a SysAdmin
-When I select a user account that needs to be suspended
-Then I should be able to suspend the account
+  Given I am using the SysAdmin interface
+  When I select a user account that needs to be suspended
+  Then I should be able to suspend the account
+  And the account status should be updated
 ```
 
 #### User Story 2: Moderate Services
-As a SysAdmin, I want to moderate team listings and roster posts so that inappropriate, misleading, or inactive content can be removed.
+
+*Story:* As a SysAdmin, I want to moderate team listings and roster posts so that inappropriate, misleading, or inactive content can be removed.
 
 **Acceptance Criteria:**
+
 - The SysAdmin can review team listings and roster posts.
 - The SysAdmin can remove inappropriate, misleading, or inactive content.
 
-**Scenario: Remove an inappropriate team listing**
 ```text
 Scenario: Remove an inappropriate team listing
-Given I am logged in as a SysAdmin
-When I find a team listing that violates platform rules
-Then I should be able to remove the team listing
+  Given I am using the SysAdmin interface
+  When I find a team listing that violates platform rules
+  Then I should be able to remove the team listing
+  And the listing should no longer appear in the available services
 ```
 
 #### User Story 3: Moderate Reviews
-As a SysAdmin, I want to moderate reviews so that inappropriate or misleading reviews can be removed from the platform.
+
+*Story:* As a SysAdmin, I want to moderate reviews so that inappropriate or misleading reviews can be removed from the platform.
 
 **Acceptance Criteria:**
+
 - The SysAdmin can review feedback posted by players.
 - The SysAdmin can remove inappropriate or misleading reviews.
 
-**Scenario: Remove an inappropriate review**
 ```text
 Scenario: Remove an inappropriate review
-Given I am logged in as a SysAdmin
-When I find a review that violates platform rules
-Then I should be able to remove the review
+  Given I am using the SysAdmin interface
+  When I find a review that violates platform rules
+  Then I should be able to remove the review
+  And the removed review should no longer be displayed
 ```
 
 #### User Story 4: View Usage Statistics
-As a SysAdmin, I want to view platform usage statistics so that I can monitor activity on RecLeague.
+
+*Story:* As a SysAdmin, I want to view platform usage statistics so that I can monitor activity on RecLeague.
 
 **Acceptance Criteria:**
-- The SysAdmin can view the number of users and teams.
-- The SysAdmin can view roster requests, games posted, and player engagement.
 
-**Scenario: View platform statistics**
+- The SysAdmin can view the number of users and teams.
+- The SysAdmin can view roster requests, games posted, and player engagement information.
+
 ```text
 Scenario: View platform statistics
-Given I am logged in as a SysAdmin
-When I open the platform statistics
-Then I should be able to view current usage information
+  Given I am using the SysAdmin interface
+  When I open the platform statistics
+  Then I should be able to view the available usage information
+  And the statistics should reflect stored application data
 ```
 
+---
+
 ## 3. Non-Functional Requirements
+
+The following describe the project's requirements and performance targets. They are not considered verified until the relevant tests have been performed.
+
 - **Performance:** 95% of team search and browse requests should return results in under 2 seconds under typical load.
 - **Availability/Reliability:** The system should be available 99.5% of the time, with planned maintenance windows communicated to users in advance.
-- **Security/Privacy:** The system must use secure authentication and authorization. Player location and contact information must be encrypted in transit and at rest, and visible only to captains of teams the player has requested to join.
+- **Security/Privacy:** The system should enforce secure authentication and authorization for protected actions. Player location and contact information should be protected in transit and at rest, and access to private player information should be limited to authorized users.
 - **Usability:** A new player should be able to register, complete a profile, and submit a request to join a team within 5 minutes without outside help.
 - **Scalability:** The system should support at least 500 concurrent users without degraded search performance.
+- **Data Persistence:** Profiles, teams, postings, join requests, reviews, and replies should remain saved after page refreshes and subsequent sessions.
+- **Input Validation:** Invalid or incomplete input should be handled with understandable error messages rather than application crashes.
+
+---
 
 ## 4. Assumptions, Constraints, and Policies
+
 - Users are expected to provide accurate profile and team information.
-- Team captains are responsible for keeping team listings and roster information up to date.
+- Team Captains are responsible for keeping team listings and roster information up to date.
 - The system requires an internet connection to access RecLeague features.
 - Users must follow platform rules when creating teams, posting games, and writing reviews.
 - SysAdmins may remove inappropriate, misleading, or inactive content when necessary.
 - User information should only be accessible to authorized users.
+- Players must submit join requests before being added to team rosters.
+- Team Captains approve or decline membership requests for their teams.
+- Approved team members can submit reviews for teams they have joined.
+- Application data is stored in a PostgreSQL database.
+- Destructive actions should be performed on appropriate test records during development and demonstration.
 
-## 5. Milestones (course-aligned)
+---
+
+## 5. Milestones (Course-Aligned)
+
 - **Milestone 1:** Complete the Software Requirements Specification (SRS) and define user stories for Customer, Provider, and SysAdmin roles.
 - **Milestone 2:** Create and review the system design, including major features and interface planning.
-- **Milestone 3:** Implement the main RecLeague features for users, team captains, and SysAdmins.
-- **Milestone 4:** Test the application, fix issues, and prepare the final project for submission.
+- **Milestone 3:** Implement the main RecLeague features for Players, Team Captains, and SysAdmins.
+- **Milestone 4:** Integrate frontend, backend, and database functionality, test use cases, fix issues, and prepare the final project for submission.
+- **Final Iteration:** Demonstrate all implemented use cases, verify persistent data storage, update final documentation, and submit the merged GitHub repository branch.
+
+---
 
 ## 6. Change Management
 
-Stories are living artifacts; changes are tracked via repository issues and linked pull requests.
+User stories and acceptance criteria are living project artifacts. Changes are tracked through GitHub issues, milestones, branches, and pull requests.
 
-Major changes should update this SRS.
+Major changes to the implemented features or requirements should also update this SRS.
+
+The final project documentation should remain consistent with the implemented RecLeague application, UML class diagram, requirements testing plan, and backend MVC documentation.
