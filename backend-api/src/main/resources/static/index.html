@@ -474,7 +474,7 @@
 
         } else if (role === "player") {
 
-            // Goran's Player login uses registered email only.
+            // Player login uses registered email only.
             loginForm.action = "/player/login";
 
             passwordGroup.classList.add("d-none");
@@ -487,12 +487,15 @@
 
         } else if (role === "admin") {
 
+            // SysAdmin requires registered email and password.
+            loginForm.action = "/admin/login";
+
             passwordGroup.classList.remove("d-none");
             passwordInput.disabled = false;
             passwordInput.required = true;
 
             roleNote.textContent =
-                "SysAdmin authentication must be connected before login is available.";
+                "Enter your registered SysAdmin email and password.";
 
         } else {
 
@@ -507,7 +510,7 @@
 
     roleSelect.addEventListener("change", updateLoginRole);
 
-    // NEW: Make Create an Account check the account type first.
+    // Create Account link checks the selected account type.
     signupLink.addEventListener("click", function(event) {
 
         event.preventDefault();
@@ -539,13 +542,9 @@
             return;
         }
 
-        // SysAdmin registration is not available.
+        // SysAdmin registration.
         if (role === "admin") {
-
-            showError(
-                "SysAdmin account registration is not available yet."
-            );
-
+            window.location.href = "/admin/signup";
             return;
         }
 
@@ -602,14 +601,11 @@
             return;
         }
 
-        // Block SysAdmin login until real authentication is connected.
+        // SysAdmin: email + password checked by Spring Boot.
         if (role === "admin") {
 
-            event.preventDefault();
-
-            showError(
-                "SysAdmin login is not connected yet."
-            );
+            loginForm.action = "/admin/login";
+            loginForm.method = "post";
 
             return;
         }
