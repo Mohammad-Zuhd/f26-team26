@@ -38,8 +38,6 @@ import jakarta.validation.Valid;
 // How it works: the browser asks for a page, this controller asks the SERVICE for real data
 // from Neon, puts that data in the "Model" (basically a box of values), and returns a template
 // name. FreeMarker fills the template with the data and sends finished HTML back to the browser.
-// The controller never talks to the repositories directly, only to the services,
-// same layering as our REST controllers.
 @Controller
 @RequestMapping("/player")
 public class PlayerUiController {
