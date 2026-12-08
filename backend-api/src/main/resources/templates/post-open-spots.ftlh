@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,18 +11,55 @@
 <!-- Navigation -->
 <nav class="navbar bg-white border-bottom shadow-sm py-2">
     <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
-            <img src="/images/recleague-logo.png" alt="RecLeague Logo" width="48" height="48">
+        <a class="navbar-brand d-flex align-items-center gap-2"
+           href="/captain/profile">
+            <img src="/images/recleague-logo.png"
+                 alt="RecLeague Logo"
+                 width="48"
+                 height="48">
             <span class="fw-bold fs-4" style="color:#123C73;">RecLeague</span>
         </a>
 
         <div class="d-flex flex-wrap align-items-center gap-3 gap-lg-4">
-            <a href="/" class="text-decoration-none text-secondary">Dashboard</a>
-            <a href="/captains/${captainId?c}/teams" class="text-decoration-none text-secondary">My Teams</a>
-            <a href="/captains/${captainId?c}/spots" class="text-decoration-none fw-bold" style="color:#123C73;" aria-current="page">Open Spots</a>
-            <a href="/captains/${captainId?c}/roster" class="text-decoration-none text-secondary">Roster</a>
-            <a href="/captains/${captainId?c}/reviews" class="text-decoration-none text-secondary">Reviews</a>
-            <span class="btn btn-sm text-white opacity-50" style="background:#123C73;" title="Login/logout is not implemented">Log Out</span>
+
+            <a href="/captains/${captainId?c}/teams"
+               class="text-decoration-none text-secondary">
+                My Teams
+            </a>
+
+            <a href="/captains/${captainId?c}/spots"
+               class="text-decoration-none fw-bold"
+               style="color:#123C73;"
+               aria-current="page">
+                Open Spots
+            </a>
+
+            <a href="/captains/${captainId?c}/roster"
+               class="text-decoration-none text-secondary">
+                Roster
+            </a>
+
+            <a href="/captains/${captainId?c}/reviews"
+               class="text-decoration-none text-secondary">
+                Reviews
+            </a>
+
+            <a href="/captain/profile"
+               class="text-decoration-none text-secondary">
+                My Profile
+            </a>
+
+            <!-- Working Logout -->
+            <form action="/captain/logout"
+                  method="post"
+                  class="m-0">
+                <button type="submit"
+                        class="btn btn-sm text-white"
+                        style="background:#123C73;">
+                    Log Out
+                </button>
+            </form>
+
         </div>
     </div>
 </nav>
@@ -31,9 +67,13 @@
 <!-- Page Header -->
 <header class="py-5 text-white" style="background:#123C73;">
     <div class="container">
-        <span class="badge mb-3" style="background:#F15A29;">TEAM CAPTAIN</span>
+        <span class="badge mb-3" style="background:#F15A29;">
+            TEAM CAPTAIN
+        </span>
         <h1 class="fw-bold">Post Open Spots and Games</h1>
-        <p class="mb-0">Find new players and substitutes for your recreational sports teams.</p>
+        <p class="mb-0">
+            Find new players and substitutes for your recreational sports teams.
+        </p>
     </div>
 </header>
 
@@ -51,9 +91,11 @@
         Open Spots and Games
     </h2>
 
+    <!-- Existing Postings -->
     <div class="row g-4 mb-5">
 
         <#list spots as spot>
+
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100 border-0 shadow-sm rounded-4">
                     <div class="card-body p-4">
@@ -67,9 +109,13 @@
                         </h4>
 
                         <#if (spot.gameId())??>
-                            <span class="badge bg-primary mb-3">Game</span>
+                            <span class="badge bg-primary mb-3">
+                                Game
+                            </span>
                         <#else>
-                            <span class="badge bg-secondary mb-3">Open Spot</span>
+                            <span class="badge bg-secondary mb-3">
+                                Open Spot
+                            </span>
                         </#if>
 
                         <p>${spot.spotType()}</p>
@@ -82,15 +128,21 @@
                         <p>${spot.location()}</p>
 
                         <p>
-                            <strong>${spot.availableSpots()?c} spots open</strong>
+                            <strong>
+                                ${spot.availableSpots()?c} spots open
+                            </strong>
                         </p>
 
                         <p>
                             Status:
                             <#if spot.status() == "OPEN">
-                                <span class="badge bg-success">OPEN</span>
+                                <span class="badge bg-success">
+                                    OPEN
+                                </span>
                             <#else>
-                                <span class="badge bg-secondary">CLOSED</span>
+                                <span class="badge bg-secondary">
+                                    CLOSED
+                                </span>
                             </#if>
                         </p>
 
@@ -116,6 +168,7 @@
                                     <select name="spotType"
                                             class="form-select mb-2"
                                             required>
+
                                         <option value="Permanent Player"
                                             <#if spot.spotType() == "Permanent Player">selected</#if>>
                                             Permanent Player
@@ -125,6 +178,7 @@
                                             <#if spot.spotType() == "Substitute Player">selected</#if>>
                                             Substitute Player
                                         </option>
+
                                     </select>
 
                                     <input type="number"
@@ -165,7 +219,7 @@
                                 </form>
                             </details>
 
-                            <!-- Close posting -->
+                            <!-- Close Posting -->
                             <form action="/captains/${captainId?c}/spots/${spot.teamId()?c}/${spot.id()?c}/close"
                                   method="post">
 
@@ -185,7 +239,7 @@
 
                         <#else>
 
-                            <!-- CLOSED: Show Delete button -->
+                            <!-- CLOSED: Delete Button -->
                             <button type="button"
                                     class="btn btn-outline-danger btn-sm"
                                     data-bs-toggle="modal"
@@ -262,6 +316,7 @@
                                             </form>
 
                                         </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -273,11 +328,13 @@
             </div>
 
         <#else>
+
             <div class="col-12">
                 <div class="alert alert-info">
                     No open spots or games posted yet.
                 </div>
             </div>
+
         </#list>
 
     </div>
@@ -294,10 +351,16 @@
                   method="post"
                   class="row g-3">
 
+                <!-- Team -->
                 <div class="col-md-6">
-                    <label class="form-label">Select Team</label>
+                    <label class="form-label">
+                        Select Team
+                    </label>
 
-                    <select name="teamId" class="form-select" required>
+                    <select name="teamId"
+                            class="form-select"
+                            required>
+
                         <option value="">Select your team</option>
 
                         <#list teams as team>
@@ -305,11 +368,14 @@
                                 ${team.teamName()}
                             </option>
                         </#list>
+
                     </select>
                 </div>
 
+                <!-- Spot Type -->
                 <div class="col-md-6">
-                    <label for="newSpotType" class="form-label">
+                    <label for="newSpotType"
+                           class="form-label">
                         Spot Type
                     </label>
 
@@ -318,9 +384,17 @@
                             class="form-select"
                             required>
 
-                        <option value="">Select spot type</option>
-                        <option value="Permanent Player">Permanent Player</option>
-                        <option value="Substitute Player">Substitute Player</option>
+                        <option value="">
+                            Select spot type
+                        </option>
+
+                        <option value="Permanent Player">
+                            Permanent Player
+                        </option>
+
+                        <option value="Substitute Player">
+                            Substitute Player
+                        </option>
 
                     </select>
 
@@ -329,8 +403,11 @@
                     </div>
                 </div>
 
+                <!-- Available Spots -->
                 <div class="col-md-6">
-                    <label class="form-label">Number of Spots</label>
+                    <label class="form-label">
+                        Number of Spots
+                    </label>
 
                     <input type="number"
                            name="availableSpots"
@@ -339,8 +416,11 @@
                            required>
                 </div>
 
+                <!-- Date -->
                 <div class="col-md-6">
-                    <label class="form-label">Game Date</label>
+                    <label class="form-label">
+                        Game Date
+                    </label>
 
                     <input type="date"
                            name="gameDate"
@@ -348,8 +428,11 @@
                            required>
                 </div>
 
+                <!-- Time -->
                 <div class="col-md-6">
-                    <label class="form-label">Game Time</label>
+                    <label class="form-label">
+                        Game Time
+                    </label>
 
                     <input type="time"
                            name="gameTime"
@@ -357,8 +440,11 @@
                            required>
                 </div>
 
+                <!-- Location -->
                 <div class="col-md-6">
-                    <label class="form-label">Location</label>
+                    <label class="form-label">
+                        Location
+                    </label>
 
                     <input type="text"
                            name="location"
@@ -367,8 +453,11 @@
                            required>
                 </div>
 
+                <!-- Description -->
                 <div class="col-12">
-                    <label class="form-label">Additional Details</label>
+                    <label class="form-label">
+                        Additional Details
+                    </label>
 
                     <textarea name="description"
                               maxlength="2000"
@@ -376,6 +465,7 @@
                               rows="3"></textarea>
                 </div>
 
+                <!-- Submit Buttons -->
                 <div class="col-12 d-flex flex-wrap gap-2">
 
                     <button type="submit"
@@ -395,19 +485,27 @@
                 </div>
 
             </form>
+
         </div>
     </div>
 
 </main>
 
-<footer class="py-4 text-white text-center" style="background:#123C73;">
-    <p class="fw-bold mb-1">RecLeague</p>
+<!-- Footer -->
+<footer class="py-4 text-white text-center"
+        style="background:#123C73;">
+
+    <p class="fw-bold mb-1">
+        RecLeague
+    </p>
+
     <p class="mb-0 small">
         &copy; 2026 RecLeague. All rights reserved.
     </p>
+
 </footer>
 
-<!-- Required for Bootstrap confirmation modals -->
+<!-- Bootstrap JS for Delete Modal -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

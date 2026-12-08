@@ -15,9 +15,6 @@ import _Project.RecLeague_API.dto.TeamCaptainUpdateRequest;
 import _Project.RecLeague_API.entity.TeamCaptain;
 import _Project.RecLeague_API.repository.TeamCaptainRepository;
 
-/**
- * Handles Team Captain registration and profile management.
- */
 @Service
 @Transactional
 public class TeamCaptainService {
@@ -25,7 +22,6 @@ public class TeamCaptainService {
     private final TeamCaptainRepository captainRepository;
     private final PasswordEncoder passwordEncoder;
 
-    // Spring gives the service the repository and password encoder automatically.
     public TeamCaptainService(
             TeamCaptainRepository captainRepository,
             PasswordEncoder passwordEncoder) {
@@ -35,7 +31,8 @@ public class TeamCaptainService {
     }
 
     // Register a new Team Captain.
-    public TeamCaptainResponse register(TeamCaptainRegistrationRequest request) {
+    public TeamCaptainResponse register(
+            TeamCaptainRegistrationRequest request) {
 
         String email = request.email()
                 .trim()
@@ -43,8 +40,9 @@ public class TeamCaptainService {
 
         ensureEmailAvailable(email);
 
-        // BCrypt passwords cannot be longer than 72 UTF-8 bytes.
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (request.password()
+                .getBytes(StandardCharsets.UTF_8).length > 72) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Password must be no more than 72 UTF-8 bytes.");
@@ -55,26 +53,59 @@ public class TeamCaptainService {
         captain.setName(request.name().trim());
         captain.setEmail(email);
 
-        // Store the encoded password instead of the plain password.
+        // Store an encoded password.
         captain.setPassword(
                 passwordEncoder.encode(request.password()));
 
         captain.setTeamName(request.teamName().trim());
-
-        // Every new Team Captain starts with an ACTIVE account.
-        // SysAdmin can suspend the account later if needed.
         captain.setAccountStatus("ACTIVE");
 
         return TeamCaptainResponse.from(
                 captainRepository.save(captain));
     }
 
-    // Get one Team Captain profile by ID.
+    // Get Team Captain profile.
     @Transactional(readOnly = true)
     public TeamCaptainResponse getProfile(Long captainId) {
 
         return TeamCaptainResponse.from(
                 findCaptain(captainId));
+    }
+
+    // Authenticate a Team Captain using email and password.
+    @Transactional(readOnly = true)
+    public TeamCaptainResponse authenticate(
+            String email,
+            String password) {
+
+        String cleanEmail =
+                email == null ? "" : email.trim();
+
+        TeamCaptain captain = captainRepository
+                .findByEmailIgnoreCase(cleanEmail)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Incorrect email or password."));
+
+        if (password == null
+                || !passwordEncoder.matches(
+                        password,
+                        captain.getPassword())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Incorrect email or password.");
+        }
+
+        if (!"ACTIVE".equals(captain.getAccountStatus())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "This captain account is suspended.");
+        }
+
+        return TeamCaptainResponse.from(captain);
     }
 
     // Update a Team Captain profile.
@@ -88,8 +119,7 @@ public class TeamCaptainService {
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
-        // If the email changed, make sure another account
-        // is not already using the new email.
+        // Prevent duplicate email addresses.
         if (!captain.getEmail().equalsIgnoreCase(email)
                 && captainRepository.existsByEmailIgnoreCase(email)) {
 
@@ -102,24 +132,23 @@ public class TeamCaptainService {
         captain.setEmail(email);
         captain.setTeamName(request.teamName().trim());
 
-        // accountStatus is intentionally NOT changed here.
-        // A Team Captain should not be able to unsuspend themselves
-        // by updating their own profile.
-
+        // Keep existing account status.
         return TeamCaptainResponse.from(
                 captainRepository.save(captain));
     }
 
-    // Find a Team Captain or return 404 if the ID does not exist.
+    // Find a captain by ID.
     private TeamCaptain findCaptain(Long captainId) {
 
         return captainRepository.findById(captainId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Team Captain " + captainId + " was not found."));
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Team Captain " + captainId +
+                                " was not found."));
     }
 
-    // Prevent registration with an email that already exists.
+    // Check if the email is already registered.
     private void ensureEmailAvailable(String email) {
 
         if (captainRepository.existsByEmailIgnoreCase(email)) {
