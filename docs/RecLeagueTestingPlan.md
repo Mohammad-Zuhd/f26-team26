@@ -84,16 +84,27 @@
 4. **Expected:** The response appears with R1 and remains visible after refreshing.
 5. C1 opens the review from the Player interface and verifies that the Captain's reply is displayed.
 
-### 8. SysAdmin — Manage Accounts, Moderate Listings and Reviews, View Statistics
+### 8. SysAdmin — Register/Login, Manage Accounts, Moderate Listings and Reviews, View Statistics
 
-1. A1 opens the working SysAdmin interface using the entry route confirmed by the SysAdmin developer.
-2. A1 opens **Users** and views Player and Team Captain accounts.
-3. A1 suspends disposable test Player C3; C3 attempts to access the Player account.
-4. **Expected:** Account access or actions are restricted according to the implemented suspension rules.
-5. A1 opens the services/listings management page and removes a disposable inappropriate team listing.
-6. A1 opens **Reviews** and removes a disposable inappropriate review.
-7. A1 opens **Statistics** and views the available totals for users, Players, Captains, teams, reviews, and other implemented metrics.
-8. **Expected:** Moderation changes persist, and statistics reflect the stored application data. Do not remove Greensboro FC or any record needed for the presentation.
+1. A1 opens the RecLeague homepage, selects **SysAdmin**, and creates a SysAdmin account using a name, email, and password.
+2. **Expected:** The SysAdmin account is saved and A1 is redirected to the SysAdmin dashboard.
+3. A1 logs out, returns to the homepage, selects **SysAdmin**, and logs in using the registered email and password.
+4. **Expected:** A1 is authenticated and redirected to the SysAdmin dashboard.
+5. A1 opens **Users** and views the stored Player and Team Captain accounts.
+6. A1 changes a disposable test Player's account status to **Suspended** and refreshes the page.
+7. **Expected:** The suspended status remains after refreshing, showing that the change was saved in the database.
+8. A1 changes the disposable Player back to **Active** so the account can still be used for testing.
+9. A1 opens **Services** and confirms that stored team listings, including the test team, are loaded from the database.
+10. A1 may remove a disposable inappropriate team listing if one is available.
+11. **Expected:** Removed listings no longer appear after refreshing.
+12. A1 opens **Reviews** and confirms that stored Player reviews are loaded from the database.
+13. A1 may remove a disposable inappropriate review if one is available.
+14. **Expected:** Removed reviews no longer appear after refreshing.
+15. A1 opens **Statistics** and views the current totals for registered users, Players, Team Captains, teams, and reviews.
+16. A1 selects **Refresh Statistics**.
+17. **Expected:** The statistics reflect the current records stored in the application database.
+
+**Presentation Safety:** Do not remove Greensboro FC, the main presentation review, or any account needed for the final demonstration. Use disposable test records for destructive moderation tests.
 
 ## Cross-Cutting Test Scenarios (Non-Functional Requirements)
 
@@ -152,7 +163,7 @@ The following are **test cases and expected outcomes**, not claims that measurem
 1. **Player (Goran):** Register a new Player, browse Greensboro FC, and request to join.
 2. **Team Captain (Mohammad):** Log in, show profile/team, open spots, and approve the new request.
 3. **Player and Captain:** Demonstrate a review from an approved Player and the Captain's response.
-4. **SysAdmin (Faiyha):** Show user management, moderation, and usage statistics.
+SysAdmin (Faiyha): Log in from the main RecLeague homepage, open the SysAdmin dashboard, demonstrate user management, team-listing moderation, review moderation, and usage statistics.
 5. **Persistence:** Refresh representative pages to show that changes remain saved.
 
 **Note:** Run longer edit/delete, negative-input, performance, and security tests separately as needed. Use disposable records for destructive tests. All scenarios should be checked against the implemented application before marking them as passed.
