@@ -4,6 +4,43 @@
 
 ![Class Diagram](../docs/uml-class.png)
 
+# Use Cases → MVC Implementation
+
+Every use case goes through the same layers:
+**Template (view) → Controller → Service → Repository → Neon PostgreSQL**
+
+The home page is `static/index.html`, served at `/`. From there each role picks where to go.
+
+## Customer (Player)
+
+| Use Case | URLs | Controller | Service | Templates |
+|---|---|---|---|---|
+| US-1 Create / Edit Player Profile | `/player/signup`, `/player/login`, `/player/profile`, `/player/profile/edit` | `mvc/PlayerUiController` | `PlayerService` | `player/profile-form.ftlh`, `player/login.ftlh`, `player/profile.ftlh` |
+| US-2 Browse Teams | `GET /player/teams`, `GET /player/teams/{teamId}` | `mvc/PlayerUiController` | `TeamBrowseService` | `player/browse-teams.ftlh`, `player/team-detail.ftlh` |
+| US-3 Request to Join a Team | `POST /player/teams/{teamId}/join`, `GET /player/my-teams`, `POST /player/requests/{requestId}/cancel` | `mvc/PlayerUiController` | `RosterService` | `player/team-detail.ftlh`, `player/my-teams.ftlh` |
+| US-4 Write / Delete a Team Review | `POST /player/teams/{teamId}/reviews`, `POST /player/reviews/{reviewId}/delete` | `mvc/PlayerUiController` | `ReviewService` | `player/team-detail.ftlh`, `player/my-teams.ftlh` |
+
+All player pages share `player/layout.ftlh` (navbar + success/error messages).
+Errors on player pages are handled by `mvc/PlayerUiExceptionHandler`, which shows `player/error.ftlh`. 
+
+## Provider (Team Captain)
+
+| Use Case | URLs | Controller |
+|---|---|---|
+| US-5 Create / Manage Teams | `/captains/{id}/teams` | `controller/TeamUiController` |
+| US-6 Post Open Spots | `/captains/{id}/spots` | `controller/TeamUiController` |
+| US-7 Approve / Decline Join Requests | `/captains/{id}/roster` | `controller/TeamUiController` |
+| US-8 Reply to Reviews | `/captains/{id}/reviews` | `controller/TeamUiController` |
+
+## SysAdmin
+
+| Use Case | Page | Controller | Service |
+|---|---|---|---|
+| US-9 Manage Users | `static/sysadmin/users.html` | `SysAdminController` | `SysAdminService` |
+| US-10 Manage Services | `static/sysadmin/services.html` | `SysAdminController` | `SysAdminService` |
+| US-11 Moderate Reviews | `static/sysadmin/reviews.html` | `SysAdminController` | `SysAdminService` |
+| US-12 View Usage Statistics | `static/sysadmin/statistics.html` | `SysAdminController` | `SysAdminService` |
+
 # API Overview
 
 **Version:** 1.0
