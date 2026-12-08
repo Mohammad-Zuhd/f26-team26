@@ -326,75 +326,122 @@ Scenario: Reply to a review
 
 ### 2.3 SysAdmin Stories
 
+#### SysAdmin Account Registration and Login
+
+**Story:** As a SysAdmin, I want to create an administrator account and log in securely so that I can access the SysAdmin features of RecLeague.
+
+**Acceptance Criteria:**
+
+- A SysAdmin can create an account using a name, email, and password.
+- SysAdmin passwords are stored securely using password encoding.
+- A registered SysAdmin can log in using the correct email and password.
+- Invalid login credentials are rejected.
+- After successful login, the SysAdmin is directed to the SysAdmin dashboard.
+
+```text
+Scenario: Register a SysAdmin account
+  Given I am a new SysAdmin
+  When I enter my name, email, and password
+  Then my SysAdmin account should be saved
+  And I should be directed to the SysAdmin dashboard
+```
+
+```text
+Scenario: Log in to a SysAdmin account
+  Given I have a registered SysAdmin account
+  When I enter my correct email and password
+  Then I should be authenticated
+  And I should be directed to the SysAdmin dashboard
+```
+
+```text
+Scenario: Reject invalid SysAdmin login
+  Given I am on the SysAdmin login form
+  When I enter an incorrect email or password
+  Then I should not be logged in
+  And I should receive an appropriate error message
+```
+
 #### User Story 1: Manage User Access
 
-*Story:* As a SysAdmin, I want to manage user accounts so that I can keep the platform safe and make sure only appropriate users have access.
+**Story:** As a SysAdmin, I want to manage user accounts so that I can keep the platform safe and make sure only appropriate users have access.
 
 **Acceptance Criteria:**
 
 - The SysAdmin can view Player and Team Captain accounts.
-- The SysAdmin can approve, suspend, or remove accounts when necessary.
+- The SysAdmin can activate, suspend, or remove accounts when necessary.
+- Account status changes are stored in the database.
 
 ```text
 Scenario: Suspend a user account
-  Given I am using the SysAdmin interface
+  Given I am logged in as a SysAdmin
   When I select a user account that needs to be suspended
   Then I should be able to suspend the account
   And the account status should be updated
+  And the new status should remain after the page is refreshed
 ```
 
 #### User Story 2: Moderate Services
 
-*Story:* As a SysAdmin, I want to moderate team listings and roster posts so that inappropriate, misleading, or inactive content can be removed.
+**Story:** As a SysAdmin, I want to moderate team listings so that inappropriate, misleading, or inactive content can be removed.
 
 **Acceptance Criteria:**
 
-- The SysAdmin can review team listings and roster posts.
-- The SysAdmin can remove inappropriate, misleading, or inactive content.
+- The SysAdmin can review team listings stored in the database.
+- The SysAdmin can keep or remove a team listing.
+- Removed listings should no longer appear after the data is refreshed.
 
 ```text
 Scenario: Remove an inappropriate team listing
-  Given I am using the SysAdmin interface
+  Given I am logged in as a SysAdmin
+  And a team listing exists in the database
   When I find a team listing that violates platform rules
-  Then I should be able to remove the team listing
-  And the listing should no longer appear in the available services
+  And I remove the listing
+  Then the team listing should be deleted
+  And it should no longer appear in the available services
 ```
 
 #### User Story 3: Moderate Reviews
 
-*Story:* As a SysAdmin, I want to moderate reviews so that inappropriate or misleading reviews can be removed from the platform.
+**Story:** As a SysAdmin, I want to moderate reviews so that inappropriate or misleading reviews can be removed from the platform.
 
 **Acceptance Criteria:**
 
-- The SysAdmin can review feedback posted by players.
-- The SysAdmin can remove inappropriate or misleading reviews.
+- The SysAdmin can review feedback posted by Players.
+- Reviews are loaded from the application database.
+- The SysAdmin can keep or remove a review.
+- Removed reviews should no longer appear after the data is refreshed.
 
 ```text
 Scenario: Remove an inappropriate review
-  Given I am using the SysAdmin interface
+  Given I am logged in as a SysAdmin
+  And a Player review exists in the database
   When I find a review that violates platform rules
-  Then I should be able to remove the review
+  And I remove the review
+  Then the review should be deleted
   And the removed review should no longer be displayed
 ```
 
 #### User Story 4: View Usage Statistics
 
-*Story:* As a SysAdmin, I want to view platform usage statistics so that I can monitor activity on RecLeague.
+**Story:** As a SysAdmin, I want to view platform usage statistics so that I can monitor current activity on RecLeague.
 
 **Acceptance Criteria:**
 
-- The SysAdmin can view the number of users and teams.
-- The SysAdmin can view roster requests, games posted, and player engagement information.
+- The SysAdmin can view the total number of registered users.
+- The SysAdmin can view the number of Players and Team Captains.
+- The SysAdmin can view the number of Teams and Reviews.
+- The displayed statistics reflect current application database records.
 
 ```text
 Scenario: View platform statistics
-  Given I am using the SysAdmin interface
-  When I open the platform statistics
-  Then I should be able to view the available usage information
+  Given I am logged in as a SysAdmin
+  When I open the Usage Statistics page
+  Then I should see the current number of users
+  And I should see the current number of Players and Team Captains
+  And I should see the current number of Teams and Reviews
   And the statistics should reflect stored application data
 ```
-
----
 
 ## 3. Non-Functional Requirements
 
