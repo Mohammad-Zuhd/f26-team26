@@ -1,145 +1,158 @@
-**Project Name:** RecLeague \
-**Version:** 1.0 \
-**Date:** 2026-12-08 \
-**Purpose:** Requirements test plan for the RecLeague application. Each scenario walks through the UI, and every step that saves data can be confirmed in the Neon `players`, `teams`, `open_spots`, `join_requests`, and `reviews` tables.
 
-## Actors
+# RecLeague — Final Requirements Testing Plan
 
-- Provider P: Team Captain who manages a recreational sports team
-- Customer C: Player looking for a team to join
-- Service S: Team with open roster spots, posted by a Team Captain
-- SysAdmin A: Platform administrator
+**Project Name:** RecLeague  
+**Version:** 1.0  
+**Date:** 2026-12-08  
+**Purpose:** Verify the final RecLeague features through UI-based scenarios for the Player, Team Captain, and SysAdmin actors. Each scenario lists actions and expected results. Saved records can be checked by reopening the relevant page and, where necessary, examining the Neon PostgreSQL database.
 
-## Use Cases
+## Actors and Test Data
 
-#### 1. Provider: US-5 — Create and manage team profile, US-6 — Post open spots and games
+- **Customer C1:** A Player who creates a profile, finds a team, requests to join, and writes a review.
+- **Customer C2:** A separate test Player used for a declined request or additional review checks.
+- **Customer C3:** A disposable test Player used to check account suspension.
+- **Provider P1:** A registered Team Captain who manages teams, openings, requests, and reviews.
+- **Service S1:** Greensboro FC, an existing soccer team with open roster spots, used for the presentation.
+- **Service S2:** A disposable team, created only when testing team deletion or other destructive actions.
+- **SysAdmin A1:** A platform administrator who manages users, listings, reviews, and statistics.
 
-1. Provider P1 opens the RecLeague home page and selects **Team Captain → Manage Teams**.
-2. P1 creates a new team S1 (name, sport, skill level, location, schedule, description).
-3. P1 edits S1 to change its schedule.
-4. P1 opens **Open Spots & Games** and posts an open spot for S1 (spot type, number of spots, game date, time, location).
-5. P1 posts a game for S1.
-6. P1 returns to the home page.
+**Presentation setup:** Keep Greensboro FC available for the live demonstration. Goran can create C1 and request to join S1 first; the Team Captain can then approve the request. Use separate test records for decline, delete, and suspension operations so the main demo team and its pending backup request are preserved. The team should confirm the working SysAdmin access route before presenting.
 
-#### 2. Customer: US-1 — Create and manage player profile
+## Functional Test Scenarios
 
-1. Customer C1 opens the home page and selects **Player → Create Player Profile**.
-2. C1 submits the form with a blank name and an invalid email and sees an error message under each field.
-3. C1 fills in name, email, location, preferred sports, skill level, and availability and saves. C1 lands on **My Profile** with the saved data.
-4. C1 selects **Edit Profile**, changes skill level and availability, and saves.
-5. C1 refreshes the page and the changes are still shown (and appear in the Neon `players` table).
-6. C1 logs out.
+### 1. Customer — US-1: Create and Manage Player Profile
 
-#### 3. Customer: US-2 — Browse teams with open roster spots
+1. C1 opens the RecLeague homepage, selects **Player** as the account type, and clicks **Create an Account**.
+2. C1 submits a blank name or invalid email to test input validation.
+3. C1 enters a valid name, email, location, preferred sports, skill level, and availability, then saves the profile.
+4. **Expected:** The saved profile appears in the Player interface.
+5. C1 opens **Edit Profile**, changes skill level or availability, and saves.
+6. C1 refreshes the profile page or signs in again using the registered email.
+7. **Expected:** The updated profile remains visible; the corresponding data is stored in the Neon `players` table.
 
-1. Customer C1 selects **Find My Profile**, enters their email, and logs in.
-2. C1 opens **Browse Teams** and sees only teams with open spots, including S1.
-3. C1 filters by sport, then by skill level, then types part of a location and a schedule day.
-4. C1 applies a filter no team matches and sees "No teams match your filters".
-5. C1 selects **Clear**, then **View Team** on S1 to see its details, captain, open spots, and reviews.
+### 2. Customer — US-2: Browse Teams with Available Openings
 
-#### 4. Customer: US-3 — Request to join a team
+1. C1 signs in to the Player interface and opens **Browse Teams**.
+2. C1 locates **Greensboro FC (S1)** and views its sport, skill level, location, schedule, and available spots.
+3. C1 tests the supported filters for sport, skill level, location, and schedule.
+4. C1 applies filters that produce no matching teams and observes the empty-results message.
+5. C1 clears the filters, chooses **View Team** for S1, and examines the team details, openings, and reviews.
+6. **Expected:** Search and filters update the displayed results; S1's stored details are retrieved correctly.
 
-1. Customer C1, viewing S1, enters a preferred position and selects **Request to Join**.
-2. C1 lands on **My Teams** and sees S1 listed as **Pending**.
-3. C1 returns to S1 and sees "Your request is waiting for the captain" (a second request is not allowed).
-4. C1 logs out.
+### 3. Customer — US-3: Request to Join a Team
 
-#### 5. Provider: US-7 — View roster and manage join requests
+1. C1 opens the details page for Greensboro FC.
+2. C1 enters a preferred position and selects **Request to Join**.
+3. **Expected:** The request appears as **Pending** in C1's team/request view and is stored in the Neon `join_requests` table.
+4. C1 revisits the team page and attempts to submit the same request again.
+5. **Expected:** The system prevents a duplicate pending request or membership.
 
-1. Provider P1 opens **Team Roster** and selects team S1.
-2. P1 sees C1's pending request with C1's preferred position and skill level.
-3. P1 approves C1's request. C1 now appears on S1's roster as **Approved**.
+### 4. Provider — US-5: Manage Teams; US-6: Manage Open Spots and Games
 
-#### 6. Customer: US-3 (approved) — Team appears in my list, US-4 — Write a review
+1. P1 opens the homepage, selects **Team Captain**, logs in using the registered email and password, and opens **My Teams**.
+2. P1 opens **My Profile** to view and, if needed, update the Captain's account details.
+3. P1 opens **My Teams** and verifies that Greensboro FC appears with its saved information.
+4. P1 demonstrates creating a team or uses disposable team S2; P1 edits its name, schedule, or description and saves.
+5. **Expected:** The changes remain visible after refreshing and are reflected in the Neon `teams` table.
+6. P1 opens **Open Spots** and posts an opening or game for a test team, entering the supported spot type, number of places, date, time, and location.
+7. P1 edits the posting and verifies that the updated details are displayed after refreshing.
+8. P1 demonstrates removing a disposable posting and, if needed, deleting disposable team S2 using the confirmation process.
+9. **Expected:** Created or edited posts appear correctly in the Neon `open_spots` table, and deleted test records no longer appear. **Do not delete Greensboro FC.**
 
-1. Customer C1 logs in and opens **My Teams**. S1 now shows **On the roster**.
-2. C1 selects **Review Team**, picks a rating, writes a comment about organization and competitiveness, and selects **Post Review**.
-3. The review R1 appears under **Player Reviews** on S1's page, visible to all players.
-4. Customer C2 (logged out) opens S1 from **Browse Teams** and sees review R1.
+### 5. Provider — US-7: View Roster and Manage Join Requests
 
-#### 7. Provider: US-8 — Reply to reviews
+1. P1 opens **Roster**, selects Greensboro FC, and locates C1's pending request.
+2. P1 checks the Player's name, preferred position, and available profile information.
+3. P1 selects **Approve** for C1.
+4. **Expected:** C1 moves into the approved roster, and the membership status is saved.
+5. A separate test Player C2 requests to join S1; P1 selects **Decline** for C2.
+6. **Expected:** C2 is not added to the approved roster, and the request status reflects the decision.
 
-1. Provider P1 opens **Reviews** and selects team S1.
-2. P1 replies to review R1.
-3. Customer C1 opens S1 (or **My Teams → My Reviews**) and sees the captain's reply under R1.
+### 6. Customer — US-3 and US-4: View Membership and Write a Review
 
-#### 8. SysAdmin: Manage user access, Moderate services, Moderate reviews, View usage statistics
+1. After approval, C1 signs in to the Player interface and opens **My Teams**.
+2. **Expected:** Greensboro FC shows C1 as an approved member or on the roster.
+3. C1 opens the available review form for Greensboro FC, chooses a rating, writes a comment, and selects **Post Review**.
+4. **Expected:** Review R1 appears in the team's reviews and is stored in the Neon `reviews` table.
+5. C1 refreshes the page; another Player views S1 and confirms that R1 is still visible.
 
-1. SysAdmin A1 opens the SysAdmin home page.
-2. A1 opens **Users**, views player and team captain accounts, and suspends a test player C3.
-3. C3 tries to log in with **Find My Profile** and is told the account is suspended.
-4. A1 opens **Services** and removes an inappropriate team listing.
-5. A1 opens **Reviews** and removes an inappropriate review.
-6. A1 opens **Statistics** and views the totals for users, players, team captains, teams, and reviews.
+### 7. Provider — US-8: Reply to Player Reviews
 
-## CROSS-CUTTING TEST SCENARIOS (Non-Functional Requirements)
+1. P1 signs in and opens **Reviews**.
+2. P1 selects Greensboro FC and locates review R1.
+3. P1 enters a response and submits it.
+4. **Expected:** The response appears with R1 and remains visible after refreshing.
+5. C1 opens the review from the Player interface and verifies that the Captain's reply is displayed.
+
+### 8. SysAdmin — Manage Accounts, Moderate Listings and Reviews, View Statistics
+
+1. A1 opens the working SysAdmin interface using the entry route confirmed by the SysAdmin developer.
+2. A1 opens **Users** and views Player and Team Captain accounts.
+3. A1 suspends disposable test Player C3; C3 attempts to access the Player account.
+4. **Expected:** Account access or actions are restricted according to the implemented suspension rules.
+5. A1 opens the services/listings management page and removes a disposable inappropriate team listing.
+6. A1 opens **Reviews** and removes a disposable inappropriate review.
+7. A1 opens **Statistics** and views the available totals for users, Players, Captains, teams, reviews, and other implemented metrics.
+8. **Expected:** Moderation changes persist, and statistics reflect the stored application data. Do not remove Greensboro FC or any record needed for the presentation.
+
+## Cross-Cutting Test Scenarios (Non-Functional Requirements)
+
+The following are **test cases and expected outcomes**, not claims that measurements or security checks have already passed. Record the actual result when each test is executed.
 
 ### Performance Requirements
 
-**Scenario P1: Browse Teams page response time < 2 seconds**
+**Scenario P1: Browse Teams response time**
 
-- **Setup:** Server under typical load
-- **Steps:**
-  1. Measure response time for the **Browse Teams** page load with 3+ team captains and 10+ teams with open spots
-  2. Repeat 10 times
-- **Expected Outcome:** 95% of requests ≤ 2 seconds
+- **Setup:** Server under typical load with multiple teams and open spots; exclude a cold start from normal-load measurements.
+- **Steps:** Load **Browse Teams** 10 times and record each response time.
+- **Expected Outcome:** At least 95% of measured requests take 2 seconds or less.
+- **Actual Result:** To be recorded after testing.
 
-**Scenario P2: Team details page with reviews loads < 2 seconds**
+**Scenario P2: Team details and reviews response time**
 
-- **Setup:** Server under typical load, one team with 5 open spots and 10 reviews
-- **Steps:**
-  1. Measure response time for loading that team's **View Team** page
-  2. Repeat 10 times
-- **Expected Outcome:** 95% of requests ≤ 2 seconds
+- **Setup:** A test team with multiple openings and reviews.
+- **Steps:** Open **View Team** 10 times and record the response times.
+- **Expected Outcome:** At least 95% of measured requests take 2 seconds or less.
+- **Actual Result:** To be recorded after testing.
 
-### Security & Privacy Requirements
+### Security and Privacy Requirements
 
-**Scenario S1: A player can only change their own profile, requests, and reviews**
+**Scenario S1: Player account and data ownership**
 
-- **Setup:** Players C1 and C2 each have a profile, a pending join request, and a review.
-- **Steps:**
-  1. C1 logs in.
-  2. C1 sends a cancel request for C2's join request ID and a delete request for C2's review ID (by editing the form or URL).
-  3. Observe the response.
-- **Expected Outcome:**
-  - The action is refused with a "not found for this player" message.
-  - C2's request and review are unchanged in the database.
-  - The profile page always uses the logged-in player's ID from the session, never an ID from the form.
+- **Setup:** Two separate Player accounts, C1 and C2, with their own requests and reviews.
+- **Steps:** Sign in as C1 and attempt, using supported request endpoints, to alter or remove data belonging to C2.
+- **Expected Outcome:** Unauthorized changes are rejected; C2's data remains unchanged; the application uses the authenticated account identity for protected actions.
+- **Actual Result:** To be recorded after testing. If an action is not implemented, mark it **Not Applicable** rather than claiming it passed.
 
-**Scenario S2: Only roster members can review a team; suspended players cannot act**
+**Scenario S2: Review eligibility, suspension, and secret handling**
 
-- **Setup:** C1 is not on team S2's roster. C3 is suspended by the SysAdmin.
-- **Steps:**
-  1. C1 tries to post a review to S2 (by sending the review form directly).
-  2. C3 tries to log in.
-- **Expected Outcome:**
-  - C1's review is refused: "Only approved team members can write reviews."
-  - C3 is not logged in and sees the suspended-account message.
-  - The database password is stored in an environment variable, not in the repository.
+- **Setup:** C1 is not an approved member of S2; C3 is a disposable suspended account.
+- **Steps:** Attempt to submit a review for S2 as C1; attempt to access the system as C3; check that database credentials are supplied through environment variables rather than committed source files.
+- **Expected Outcome:** Unapproved Players cannot review a team; suspended accounts are restricted according to the implemented rules; database secrets are not present in Git.
+- **Actual Result:** To be recorded after testing.
 
 ### Usability Requirements
 
-**Scenario U1: A new player creates a profile and requests to join a team within 5 minutes**
+**Scenario U1: Register and request to join within 5 minutes**
 
-- **Setup:** New player participates in hallway testing with a facilitator observing.
-- **Steps:**
-  1. New player opens the home page and creates a profile.
-  2. Player browses teams, filters by sport, and opens a team.
-  3. Player requests to join the team.
-  4. Record the time from the home page to seeing the request as **Pending**.
-- **Expected Outcome:**
-  - Time to complete is ≤ 5 minutes.
-  - The player never sees a stack trace or blank page.
+- **Setup:** A new test Player and a team with available spots.
+- **Steps:** Time the process from opening the homepage through registration, browsing teams, and receiving a **Pending** join-request status.
+- **Expected Outcome:** The workflow can be completed in 5 minutes or less without a broken or blank page.
+- **Actual Result:** To be recorded after testing.
 
-**Scenario U2: Clear feedback for invalid input and missing data**
+**Scenario U2: Helpful errors for invalid inputs and missing teams**
 
-- **Setup:** Any player.
-- **Steps:**
-  1. Submit the profile form with a blank name and an invalid email.
-  2. Open a team that does not exist (`/player/teams/9999`) and one with a non-numeric ID (`/player/teams/abc`).
-  3. Request to join a team twice.
-- **Expected Outcome:**
-  - Each field shows its own error message and the typed values are kept.
-  - Missing or invalid teams show a friendly error page with links back.
-  - The second join request shows "already has a pending request or membership."
+- **Setup:** A test Player.
+- **Steps:** Submit an incomplete profile form; try a missing team URL and an invalid team ID; attempt a duplicate join request.
+- **Expected Outcome:** The application handles invalid data and missing records without crashing, and gives the Player understandable feedback.
+- **Actual Result:** To be recorded after testing.
+
+## Presentation Checklist (8 Minutes Total)
+
+1. **Player (Goran):** Register a new Player, browse Greensboro FC, and request to join.
+2. **Team Captain (Mohammad):** Log in, show profile/team, open spots, and approve the new request.
+3. **Player and Captain:** Demonstrate a review from an approved Player and the Captain's response.
+4. **SysAdmin (Faiyha):** Show user management, moderation, and usage statistics.
+5. **Persistence:** Refresh representative pages to show that changes remain saved.
+
+**Note:** Run longer edit/delete, negative-input, performance, and security tests separately as needed. Use disposable records for destructive tests. All scenarios should be checked against the implemented application before marking them as passed.
